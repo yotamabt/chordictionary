@@ -1,0 +1,79 @@
+# Chordictionary: the whole stack.
+#   docker compose up -d --build             app + MongoDB  → http://localhost:8080
+#   docker compose --profile https up -d     + Caddy (automatic HTTPS for $DOMAIN)
+#   docker compose --profile test run --rm --build test    run the test suite
+# Settings come from .env (see .env.example).
+name: chordictionary
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    networks: [backend]            # internal network: only the app can reach the database
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      target: runtime
+    image: chordictionary:latest
+    restart: unless-stopped
+    init: true
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+      MONGO_DB: ${MONGO_DB:-chordictionary}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "${BIND:-127.0.0.1}:${APP_PORT:-8080}:8080"
+    networks: [backend, frontend]
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  caddy:
+    profiles: ["https"]
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [frontend]
+    depends_on:
+      app:
+        condition: service_healthy
+
+  test:
+    profiles: ["test"]
+    build:
+      context: .
+      target: test
+    environment:
+      MONGO_URL: mongodb://mongo:27017
+    networks: [backend]
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+networks:
+  backend:
+    internal: true
+  frontend: {}
+
+volumes:
+  mongo-data:
+  caddy-data:
+  caddy-config:

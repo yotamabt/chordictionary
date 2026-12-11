@@ -1,0 +1,10 @@
+node_modules
+data
+backups
+.git
+.env
+*.png
+chords.csv
+docker-compose*.yml
+compose.*.yml
+Caddyfile

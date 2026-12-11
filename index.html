@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chordictionary</title>
+  <meta name="description" content="Name any chord from the keys you press, search chord symbols, build and voice chords, see fretboard shapes, and sketch progressions on a timeline.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a1a18'/%3E%3Crect x='6' y='8' width='5' height='16' rx='1.5' fill='%23ff4f1a'/%3E%3Crect x='13.5' y='8' width='5' height='16' rx='1.5' fill='%232a64f6'/%3E%3Crect x='21' y='8' width='5' height='16' rx='1.5' fill='%2316a06a'/%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Chordictionary">
+  <meta property="og:description" content="Name chords from the keys you press, explore voicings and fretboard shapes, and sketch chord loops.">
+  <meta name="twitter:card" content="summary">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Martian+Mono:wght@400;500;700&family=Noto+Music&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Chordictionary home">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="10" class="bm-case"/>
+        <rect x="8" y="10" width="6" height="20" rx="2" class="bm-root"/>
+        <rect x="17" y="10" width="6" height="20" rx="2" class="bm-third"/>
+        <rect x="26" y="10" width="6" height="20" rx="2" class="bm-fifth"/>
+      </svg>
+      <span class="brand-name">chordictionary<sup>2</sup></span>
+    </a>
+
+    <div class="search" role="search">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="text" autocomplete="off" spellcheck="false"
+        placeholder="Cmaj7 · F#m7b5 · Bb7(b9,#11) · C E G Bb · Dm7 G7 Cmaj7"
+        aria-label="Search chords" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false">
+      <kbd class="search-kbd">/</kbd>
+      <ul id="suggestions" class="suggestions" role="listbox" hidden></ul>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn ghost" id="btn-library" type="button" title="Browse saved loops">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="stroke"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16.5 5.6l3.8-1 3.2 13.6-3.8.9z"/></svg>Library
+      </button>
+      <button class="icon-btn" id="btn-settings" type="button" aria-label="Settings" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-theme" type="button" aria-label="Toggle dark mode">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-help" type="button" aria-label="Keyboard shortcuts and help" aria-haspopup="dialog">?</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel piano-panel" aria-label="Piano">
+      <div class="panel-bar">
+        <span class="zone"><b>01</b>Keyboard</span>
+        <div class="toolbar-group">
+          <button class="btn" id="btn-play" type="button" title="Play the chord (Shift+Space)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg>Play
+          </button>
+          <div class="seg" role="group" aria-label="Playback style">
+            <button type="button" data-style="block" aria-pressed="true">Block</button>
+            <button type="button" data-style="strum" aria-pressed="false">Strum</button>
+            <button type="button" data-style="arpeggio" aria-pressed="false">Arp</button>
+          </div>
+          <label class="sound-pick" title="Keyboard sound">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+            <select id="kb-sound" aria-label="Keyboard sound"></select>
+          </label>
+          <button class="btn ghost" id="btn-clear" type="button" title="Clear (Esc)">Clear</button>
+          <button class="btn ghost" id="btn-midi" type="button" title="Use a MIDI keyboard">MIDI</button>
+        </div>
+      </div>
+      <div class="lcd" id="now-playing" aria-live="polite"></div>
+      <div class="piano-case">
+        <div class="piano-scroll">
+          <div class="piano" id="piano"></div>
+        </div>
+      </div>
+      <div class="legend" aria-label="Colour legend">
+        <span data-tone="root">Root</span><span data-tone="third">3rd / sus</span><span data-tone="fifth">5th</span>
+        <span data-tone="seventh">6th / 7th</span><span data-tone="ext">9 · 11 · 13</span><span data-tone="bass">Slash bass</span>
+        <span class="legend-hint">Type <kbd>A</kbd><kbd>W</kbd><kbd>S</kbd><kbd>E</kbd><kbd>D</kbd>… to play · lowest note = bass</span>
+      </div>
+    </section>
+
+    <div class="layout">
+      <div class="col-left">
+        <section class="panel" aria-labelledby="results-title">
+          <div class="panel-bar">
+            <span class="zone"><b>02</b><span id="results-title">Identify</span></span>
+            <span class="panel-sub" id="results-sub"></span>
+          </div>
+          <div id="results"></div>
+        </section>
+
+        <section class="panel grow" aria-labelledby="builder-title">
+          <div class="panel-bar">
+            <span class="zone" id="builder-title"><b>03</b>Build</span>
+          </div>
+          <div id="builder"></div>
+        </section>
+      </div>
+
+      <section class="panel detail" aria-label="Chord details">
+        <div class="panel-bar"><span class="zone"><b>04</b>Chord</span></div>
+        <div id="detail" class="detail-inner" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section class="panel timeline-card" aria-labelledby="tl-title">
+      <div class="tl-head">
+        <div class="tl-title">
+          <span class="zone" id="tl-title"><b>05</b>Timeline</span>
+          <input id="tl-name" class="title-input" type="text" maxlength="80" spellcheck="false" placeholder="Untitled loop" aria-label="Loop name">
+          <span class="save-state" id="save-state" role="status" aria-live="polite"></span>
+          <button class="btn small" id="tl-save" type="button" hidden>Save</button>
+          <label class="toggle" title="Show this loop in the public library"><input id="tl-listed" type="checkbox" checked><span>Public</span></label>
+          <button class="btn ghost small" id="tl-new" type="button" title="Start a new, empty loop">New</button>
+        </div>
+        <div class="tl-title tl-sub">
+          <span class="panel-sub" id="tl-key"></span>
+        </div>
+        <div class="tl-transport">
+          <button class="btn transport" id="tl-play" type="button" title="Play / stop the timeline (Space)" aria-label="Play">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg><span>Play</span>
+          </button>
+          <label class="inline-field">BPM <input id="tl-tempo" type="number" min="40" max="240" step="1" value="90" aria-label="Tempo in beats per minute"></label>
+          <label class="toggle"><input id="tl-loop" type="checkbox" checked><span>Loop</span></label>
+          <label class="toggle"><input id="tl-click" type="checkbox"><span>Click</span></label>
+          <button class="btn ghost" id="tl-share" type="button" title="Share this loop: link, social, image, MIDI">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="stroke"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>Share
+          </button>
+          <label class="sound-pick" title="Timeline sound">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+            <select id="tl-sound" aria-label="Timeline sound"></select>
+          </label>
+        </div>
+      </div>
+
+      <div class="tl-toolbar">
+        <div class="tl-group">
+          <label class="inline-field" title="Time signature from the selected bar on. Click a bar number on the ruler to change the meter mid-loop.">
+            <span id="tl-meter-label">Meter</span>
+            <select id="tl-meter" aria-label="Meter"></select>
+          </label>
+          <button type="button" class="link-btn small" id="tl-meter-reset" hidden title="Edit the meter of bar 1 again">bar 1</button>
+          <label class="inline-field">Snap
+            <select id="tl-grid"><option value="1">Beat</option><option value="2">1/8</option><option value="4">1/16</option></select>
+          </label>
+          <span class="inline-field">Bars
+            <span class="stepper"><button type="button" id="tl-bars-down" aria-label="Remove a bar">−</button><output id="tl-bars">4</output><button type="button" id="tl-bars-up" aria-label="Add a bar">+</button></span>
+          </span>
+          <button class="btn ghost small" id="tl-bar-insert" type="button" title="Insert an empty bar here; later bars move right">Insert bar</button>
+          <button class="btn ghost small" id="tl-bar-delete" type="button" title="Delete this bar and its chords; later bars move left (Delete key after clicking a bar number)">Delete bar</button>
+          <label class="inline-field">New
+            <select id="tl-len" aria-label="Length of new chords"><option value="2">1/8</option><option value="4">1 beat</option><option value="8">2 beats</option><option value="bar">1 bar</option><option value="2bar">2 bars</option></select>
+          </label>
+          <label class="inline-field">Zoom <input id="tl-zoom" type="range" min="24" max="140" step="4" value="56" aria-label="Timeline zoom"></label>
+        </div>
+        <div class="tl-group">
+          <button class="btn ghost small" id="tl-copy" type="button" title="Copy selected (Ctrl+C)" disabled>Copy</button>
+          <button class="btn ghost small" id="tl-paste" type="button" title="Paste after the selection (Ctrl+V)" disabled>Paste</button>
+          <button class="btn ghost small" id="tl-del" type="button" title="Delete selected (Delete)" disabled>Delete</button>
+          <span class="tl-sep" aria-hidden="true"></span>
+          <span class="stepper" title="Transpose everything"><button type="button" id="tl-tr-down" aria-label="Transpose timeline down">−</button><span class="stepper-label">Transpose</span><button type="button" id="tl-tr-up" aria-label="Transpose timeline up">+</button></span>
+          <button class="btn ghost small" id="tl-smooth" type="button" title="Re-voice every chord with smooth voice leading">Smooth</button>
+          <button class="btn ghost small" id="tl-undo" type="button" title="Undo (Ctrl+Z)" disabled>Undo</button>
+          <button class="btn ghost small" id="tl-clear" type="button">Clear</button>
+        </div>
+      </div>
+
+      <div class="tl-screen" id="timeline"></div>
+
+      <div class="drums">
+        <div class="drums-bar">
+          <span class="zone"><b>06</b>Drums</span>
+          <label class="toggle" title="Play the drum pattern with the loop"><input id="dr-on" type="checkbox"><span>On</span></label>
+          <span class="inline-field" title="Length of the drum pattern; it repeats through the loop">Bars
+            <span class="stepper"><button type="button" id="dr-bars-down" aria-label="Shorter drum pattern">−</button><output id="dr-bars">1</output><button type="button" id="dr-bars-up" aria-label="Longer drum pattern">+</button></span>
+          </span>
+          <label class="inline-field">Groove <select id="dr-preset" aria-label="Drum groove preset"></select></label>
+          <label class="inline-field">Kit <select id="dr-kit" aria-label="Drum kit"></select></label>
+          <label class="inline-field">Swing <input id="dr-swing" type="range" min="0" max="100" step="5" value="0" aria-label="Swing"><output id="dr-swing-out">0%</output></label>
+          <label class="inline-field">Level <input id="dr-vol" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Drum volume"></label>
+          <button class="btn ghost small" id="dr-copy-all" type="button" title="Copy the bar you are looking at to every bar" hidden>Copy to all bars</button>
+          <button class="btn ghost small" id="dr-fill" type="button" title="Snare roll on the last beat of the last bar">Fill</button>
+          <button class="btn ghost small" id="dr-clear" type="button">Clear</button>
+        </div>
+        <div class="drum-screen">
+          <div class="drum-grid" id="drum-grid" role="group" aria-label="Drum steps"></div>
+        </div>
+      </div>
+      <p class="tl-hint">Click the grid to drop the current chord · click a bar number to change the meter from that bar · click drum steps to cycle off → hit → accent · drag to move · drag edges to stretch · <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>V</kbd> to copy and paste · click a chord to edit its voicing, then <strong>Update block</strong></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    chordictionary 2 · every chord is computed, not looked up · <a href="#" id="footer-help">shortcuts</a>
+  </footer>
+
+  <dialog id="help-dialog" class="dialog" aria-labelledby="help-title">
+    <form method="dialog">
+      <h2 id="help-title">Shortcuts &amp; tips</h2>
+      <div class="help-grid">
+        <div><kbd>A</kbd><kbd>W</kbd><kbd>S</kbd>…<kbd>;</kbd></div><div>Play the piano from your computer keyboard (C4 → E5)</div>
+        <div><kbd>Z</kbd> / <kbd>X</kbd></div><div>Computer keyboard octave down / up</div>
+        <div><kbd>Space</kbd></div><div>Play / stop the timeline</div>
+        <div><kbd>Shift</kbd>+<kbd>Space</kbd></div><div>Play the current chord</div>
+        <div><kbd>←</kbd> / <kbd>→</kbd></div><div>Transpose down / up a semitone</div>
+        <div><kbd>↓</kbd> / <kbd>↑</kbd></div><div>Previous / next inversion</div>
+        <div><kbd>Enter</kbd></div><div>Add the chord to the end of the timeline</div>
+        <div><kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd></div><div>Copy / cut the selected timeline chord (or copy the current chord)</div>
+        <div><kbd>Ctrl</kbd>+<kbd>V</kbd></div><div>Paste after the selected chord (repeat to keep pasting)</div>
+        <div><kbd>Delete</kbd></div><div>Delete the selected timeline chord, or the bar whose number you clicked</div>
+        <div><kbd>Ctrl</kbd>+<kbd>Z</kbd></div><div>Undo a timeline edit</div>
+        <div><kbd>Esc</kbd></div><div>Clear the keyboard</div>
+        <div><kbd>/</kbd></div><div>Search</div>
+      </div>
+      <h3>Search understands</h3>
+      <p class="muted">Cmaj7 · CΔ7 · CM7 · C-7 · Cø · C°7 · C+7 · C7(b9,#11) · C7alt · Bb13/Ab · C6/9 · Csus2sus4 ·
+        “E flat minor seventh” · notes like <code>C E G Bb</code> · progressions like <code>Dm7 G7 Cmaj7</code> (added to the timeline)</p>
+      <div class="dialog-actions"><button class="btn" value="close">Got it</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog" class="dialog" aria-labelledby="settings-title">
+    <form method="dialog">
+      <h2 id="settings-title">Settings</h2>
+      <div class="settings-grid">
+        <label for="set-maj">Major seventh</label>
+        <select id="set-maj"><option value="maj">Cmaj7</option><option value="Δ">CΔ7</option><option value="M">CM7</option></select>
+        <label for="set-min">Minor</label>
+        <select id="set-min"><option value="m">Cm7</option><option value="-">C−7</option></select>
+        <label for="set-labels">Key labels</label>
+        <select id="set-labels"><option value="notes">Note names</option><option value="degrees">Chord degrees</option><option value="none">None</option></select>
+        <label for="set-sound">Sound on key press</label>
+        <input id="set-sound" type="checkbox" checked>
+        <label for="set-volume">Volume</label>
+        <input id="set-volume" type="range" min="0" max="1" step="0.05" value="0.8">
+      </div>
+      <div class="dialog-actions"><button class="btn" value="close">Done</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="share-dialog" class="dialog share-dialog" aria-labelledby="share-title">
+    <form method="dialog">
+      <h2 id="share-title">Share <span id="share-what"></span></h2>
+      <div class="share-link">
+        <input id="share-url" type="text" readonly aria-label="Share link">
+        <button class="btn" type="button" id="share-copy">Copy</button>
+      </div>
+      <p class="share-note" id="share-note"></p>
+      <div class="share-edit" id="share-edit" hidden>
+        <h3>Edit link (keep it private)</h3>
+        <div class="share-link">
+          <input id="share-edit-url" type="text" readonly aria-label="Edit link">
+          <button class="btn ghost" type="button" id="share-edit-copy">Copy</button>
+        </div>
+        <p class="share-note">Anyone with this link can change or delete the loop. Use it to keep editing on another device, or give it to an AI assistant through the MCP server.
+          <button type="button" class="link-btn" id="share-edit-reset">Reset edit link</button> if it leaked: all older edit links (on other devices, or held by an AI) stop working.</p>
+      </div>
+      <div class="share-grid">
+        <button type="button" class="net" data-net="whatsapp" style="--net:#25d366">WhatsApp</button>
+        <button type="button" class="net" data-net="instagram" style="--net:#e1306c">Instagram</button>
+        <button type="button" class="net" data-net="facebook" style="--net:#1877f2">Facebook</button>
+        <button type="button" class="net" data-net="x" style="--net:#7a7a7a">X</button>
+        <button type="button" class="net" data-net="telegram" style="--net:#26a5e4">Telegram</button>
+        <button type="button" class="net" data-net="reddit" style="--net:#ff4500">Reddit</button>
+        <button type="button" class="net" data-net="email" style="--net:#9a958a">Email</button>
+        <button type="button" class="net" data-net="native" style="--net:#ff4f1a" hidden>More…</button>
+      </div>
+      <h3>Files</h3>
+      <div class="share-files" id="share-files">
+        <button type="button" class="btn ghost small" data-file="image">Image (PNG)</button>
+        <button type="button" class="btn ghost small" data-file="midi" data-loop-only>MIDI file</button>
+        <button type="button" class="btn ghost small" data-file="song" data-loop-only>Save loop file</button>
+        <button type="button" class="btn ghost small" data-file="open" data-loop-only>Open loop file…</button>
+        <input type="file" id="share-import" accept=".json,application/json" hidden>
+      </div>
+      <div class="dialog-actions"><button class="btn ghost" value="close">Close</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="library-dialog" class="dialog library-dialog" aria-labelledby="library-title">
+    <form method="dialog">
+      <h2 id="library-title">Library</h2>
+      <div class="tabs lib-tabs" role="tablist">
+        <button type="button" role="tab" data-lib="public" aria-selected="true">Public loops</button>
+        <button type="button" role="tab" data-lib="mine" aria-selected="false">Made in this browser</button>
+      </div>
+      <input id="lib-search" class="lib-search" type="search" placeholder="Search titles, tags or chords (jazz, Dm7 G7, lofi…)" aria-label="Search the library">
+      <ul class="lib-list" id="lib-list"></ul>
+      <button type="button" class="btn ghost small" id="lib-more" hidden>Load more</button>
+      <div class="dialog-actions"><button class="btn ghost" value="close">Close</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

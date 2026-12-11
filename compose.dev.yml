@@ -1,0 +1,11 @@
+# Local development without the app container: exposes MongoDB on 127.0.0.1:27017
+# so `npm run dev` / `npm test` on the host can use it.
+#   docker compose -f docker-compose.yml -f compose.dev.yml up -d --wait mongo   (= npm run db)
+services:
+  mongo:
+    ports:
+      - "127.0.0.1:27017:27017"
+    networks: [backend, devhost]
+
+networks:
+  devhost: {}
