@@ -26,7 +26,7 @@ export async function buildView() {
   const js = out.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
   const css = await readFile(join(root, 'js/view/view.css'), 'utf8');
   const html = `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -1953,7 +1953,7 @@ function applyTheme(t) {
   if (t) document.documentElement.dataset.theme = t;
   else delete document.documentElement.dataset.theme;
 }
-applyTheme(store.get('theme', null));
+applyTheme(store.get('theme', 'dark')); // dark by default; the theme button's choice is remembered
 $('#btn-theme').addEventListener('click', () => {
   const dark = document.documentElement.dataset.theme
     ? document.documentElement.dataset.theme === 'dark'
