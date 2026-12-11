@@ -2,7 +2,20 @@
 :root {
   color-scheme: light;
   --bg: #f5f2eb; --panel: #ebe7de; --ink: #1a1a18; --muted: #736e63; --line: #d2ccbf; --line-strong: #b9b2a3;
-  --signal: #ff4f1a; --lcd-bg: #191a16; --lcd-edge: #0d0e0b; --lcd-text: #ffb443; --lcd-dim: #a3763a;
+  --signal: #ff4f1a;
+  /* screens (LCD readout, timeline, drums, toast): a light reflective LCD in light mode */
+  --lcd-bg: #d5d7c1;
+  --lcd-edge: #aeb096;
+  --lcd-text: #23261a;
+  --lcd-dim: #63674f;
+  --lcd-rgb: 35 38 26;
+  --lcd-glow: transparent;
+  --lcd-inset: rgb(0 0 0 / 0.12);
+  --lcd-hi: #000;
+  --lcd-grid-bar: rgb(var(--lcd-rgb) / 0.30);
+  --lcd-grid-beat: rgb(var(--lcd-rgb) / 0.14);
+  --lcd-grid-sub: rgb(var(--lcd-rgb) / 0.06);
+  --case-bg: #cdc7ba;
   --t-root: #ff4f1a; --t-third: #2a64f6; --t-fifth: #16a06a; --t-seventh: #8a4dff; --t-ext: #f0b400; --t-bass: #57534a;
   --deg-0: #ff5a36; --deg-1: #ff9a1f; --deg-2: #f2c200; --deg-3: #2db87a; --deg-4: #3b82ff; --deg-5: #9b6bff; --deg-6: #f052a8; --chromatic: #7c786e;
   --key-white: #fbf8f0; --key-edge: #c9c2b2; --key-black: #1d1d1b;
@@ -13,6 +26,39 @@
   color-scheme: dark;
   --bg: #1b1b18; --panel: #24241f; --ink: #efebe2; --muted: #9a958a; --line: #34332c; --line-strong: #4a483f;
   --t-bass: #a49f93; --key-white: #e9e5da; --key-edge: #8d887c; --key-black: #0b0b0a;
+  /* screens: amber on black */
+  --lcd-bg: #191a16;
+  --lcd-edge: #0d0e0b;
+  --lcd-text: #ffb443;
+  --lcd-dim: #a3763a;
+  --lcd-rgb: 255 180 67;
+  --lcd-glow: rgb(255 160 40 / 0.45);
+  --lcd-inset: rgb(0 0 0 / 0.6);
+  --lcd-hi: #fff;
+  --lcd-grid-bar: rgb(var(--lcd-rgb) / 0.26);
+  --lcd-grid-beat: rgb(var(--lcd-rgb) / 0.12);
+  --lcd-grid-sub: rgb(var(--lcd-rgb) / 0.05);
+  --case-bg: #0b0b0a;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #1b1b18; --panel: #24241f; --ink: #efebe2; --muted: #9a958a; --line: #34332c; --line-strong: #4a483f;
+    --t-bass: #a49f93; --key-white: #e9e5da; --key-edge: #8d887c; --key-black: #0b0b0a;
+    /* screens: amber on black */
+    --lcd-bg: #191a16;
+    --lcd-edge: #0d0e0b;
+    --lcd-text: #ffb443;
+    --lcd-dim: #a3763a;
+    --lcd-rgb: 255 180 67;
+    --lcd-glow: rgb(255 160 40 / 0.45);
+    --lcd-inset: rgb(0 0 0 / 0.6);
+    --lcd-hi: #fff;
+    --lcd-grid-bar: rgb(var(--lcd-rgb) / 0.26);
+    --lcd-grid-beat: rgb(var(--lcd-rgb) / 0.12);
+    --lcd-grid-sub: rgb(var(--lcd-rgb) / 0.05);
+    --case-bg: #0b0b0a;
+  }
 }
 [data-tone="root"] { --tc: var(--t-root); --tci: #fff; }
 [data-tone="third"] { --tc: var(--t-third); --tci: #fff; }
@@ -44,7 +90,7 @@ h3 { margin: 4px 0 0; font: 500 10px var(--mono); text-transform: uppercase; let
   background: repeating-linear-gradient(0deg, rgb(255 255 255 / .025) 0 1px, transparent 1px 3px), var(--lcd-bg);
 }
 .lcd-main { display: grid; gap: 2px; min-width: 0; }
-.lcd .big { font-weight: 800; font-size: 26px; line-height: 1.05; text-shadow: 0 0 12px rgb(255 160 40 / .4); overflow: hidden; text-overflow: ellipsis; }
+.lcd .big { font-weight: 800; font-size: 26px; line-height: 1.05; text-shadow: 0 0 12px var(--lcd-glow); overflow: hidden; text-overflow: ellipsis; }
 .lcd .sub { font: 400 11px var(--mono); color: var(--lcd-dim); text-transform: uppercase; letter-spacing: .04em; }
 .lcd-actions { display: flex; gap: 6px; }
 .lcd .btn.ghost { color: var(--lcd-text); border-color: var(--lcd-dim); }
@@ -53,7 +99,7 @@ h3 { margin: 4px 0 0; font: 500 10px var(--mono); text-transform: uppercase; let
 .blink::after { content: "_"; animation: blink 1.1s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
 
-.kbd { width: 100%; height: auto; max-height: 120px; background: var(--key-black); border-radius: 10px; padding: 6px; border-top: 4px solid #b3262a; }
+.kbd { width: 100%; height: auto; max-height: 120px; background: var(--case-bg); border-radius: 10px; padding: 6px; border-top: 4px solid #b3262a; }
 .kwhite { fill: var(--key-white); stroke: var(--key-edge); stroke-width: 1; }
 .kblack { fill: var(--key-black); }
 .kwhite.on, .kblack.on { fill: var(--tc); }
@@ -108,11 +154,11 @@ h3 { margin: 4px 0 0; font: 500 10px var(--mono); text-transform: uppercase; let
 .chip { border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; background: var(--c); color: var(--ct); display: grid; text-align: left; min-width: 70px; }
 .chip b { font-weight: 800; font-size: 16px; }
 .chip span { font: 500 10px var(--mono); opacity: .85; }
-.chip.playing, .block.playing { filter: brightness(1.25) saturate(1.15); box-shadow: 0 0 0 2px var(--lcd-text); }
+.chip.playing, .block.playing { filter: brightness(1.12) saturate(1.15); box-shadow: 0 0 0 2px var(--lcd-text); }
 
 .timeline { position: relative; background: var(--lcd-bg); border: 3px solid var(--lcd-edge); border-radius: 12px; overflow: hidden; }
-.bars { position: relative; height: 22px; border-bottom: 1px solid rgb(255 180 67 / .26); }
-.bar { position: absolute; top: 0; bottom: 0; border-left: 1px solid rgb(255 180 67 / .26); }
+.bars { position: relative; height: 22px; border-bottom: 1px solid rgb(var(--lcd-rgb) / .26); }
+.bar { position: absolute; top: 0; bottom: 0; border-left: 1px solid rgb(var(--lcd-rgb) / .26); }
 .bar span { position: absolute; left: 5px; top: 4px; font: 700 10px var(--mono); color: var(--lcd-text); }
 .bar em { font-style: normal; color: var(--lcd-bg); background: var(--lcd-text); padding: 0 3px; border-radius: 3px; font-size: 8.5px; }
 .lane { position: relative; height: 70px; }
@@ -122,7 +168,7 @@ h3 { margin: 4px 0 0; font: 500 10px var(--mono); text-transform: uppercase; let
 }
 .block b { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .block span { font: 500 9.5px var(--mono); opacity: .8; }
-.playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--lcd-text); box-shadow: 0 0 8px var(--lcd-text); pointer-events: none; }
+.playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--lcd-text); box-shadow: 0 0 8px var(--lcd-glow); pointer-events: none; }
 .controls { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 .check { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; }
 .check input { accent-color: var(--signal); }
